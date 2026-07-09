@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مسابقة الجيل الجديد الذكية</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* واجهة التمويه الجميلة */
+        .bait-screen {
+            text-align: center;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            transition: all 0.3s;
+        }
+
+        .bait-btn {
+            background: linear-gradient(135deg, #ff007f, #7f00ff);
+            border: none;
+            color: white;
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 0, 127, 0.4);
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        /* شاشة الرعب الحمراء الفلاش */
+        .scare-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: #000;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* تأثير الوميض العنيف المستمر */
+        @keyframes strobe {
+            0% { background-color: #ff0000; }
+            50% { background-color: #000000; }
+            100% { background-color: #ff0000; }
+        }
+
+        /* تأثير الاهتزاز للشاشة */
+        @keyframes violent-shake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-10px, 8px) rotate(-3deg); }
+            40% { transform: translate(10px, -8px) rotate(3deg); }
+            60% { transform: translate(-8px, -8px) rotate(-1deg); }
+            80% { transform: translate(8px, 8px) rotate(2deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        .panic-mode {
+            display: flex !important;
+            animation: strobe 0.15s infinite, violent-shake 0.1s infinite;
+        }
+
+        .alert-title {
+            font-size: 2.2rem;
+            color: #fff;
+            font-weight: 900;
+            text-shadow: 0 0 20px #000;
+            margin-bottom: 20px;
+        }
+
+        .camera-box {
+            background: rgba(0,0,0,0.8);
+            border: 2px solid #fff;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #ff0055;
+            margin-bottom: 30px;
+            animation: blink 0.5s infinite alternate;
+        }
+
+        @keyframes blink {
+            from { opacity: 1; }
+            to { opacity: 0.4; }
+        }
+
+        .console-logs {
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.9);
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 350px;
+            font-size: 0.85rem;
+            text-align: left;
+            direction: ltr;
+        }
+
+        /* شاشة النهاية الضحك */
+        .reveal-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #00ff66;
+            color: #000;
+            z-index: 10000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة التمويه (الطعم) -->
+    <div class="bait-screen" id="baitScreen">
+        <h1 style="font-size: 1.6rem; margin-bottom: 10px;">🎁 مبروك! لقد تم اختيارك</h1>
+        <p style="color: #94a3b8;">اضغط على الزر أدناه لتفعيل بطاقة الرصيد المجانية فوراً.</p>
+        <button class="bait-btn" onclick="triggerPanic()">تفعيل الهدية الآن</button>
+    </div>
+
+    <!-- شاشة الرعب الفورية -->
+    <div class="scare-screen" id="scareScreen">
+        <div class="alert-title">⚠️ WARNING: SYSTEM COMPROMISED ⚠️</div>
+        <div class="camera-box">🔴 FRONT CAMERA: RECORDING ALL DATA</div>
+        <div class="console-logs">
+            <p>> Injecting exploit payloads...</p>
+            <p>> Stealing WhatsApp databases...</p>
+            <p>> Copying contact list [100%]</p>
+            <p>> Formatting internal memory...</p>
+        </div>
+    </div>
+
+    <!-- شاشة كشف المقلب والضحك -->
+    <div class="reveal-screen" id="revealScreen">
+        <span style="font-size: 7rem;">🤡</span>
+        <h1 style="font-size: 2.5rem; margin-bottom: 15px;">أكلت الضرب بنجاح!</h1>
+        <p style="font-size: 1.2rem; padding: 0 20px;">تعيش وتاكل غيرها يا كبيير، هاردلك! 🤣</p>
+    </div>
+
+<script>
+    let audioCtx = null;
+    let alarmInterval = null;
+
+    function triggerPanic() {
+        // 1. تشغيل الشاشة المرعبة فوراً بالوميض والاهتزاز
+        document.getElementById('baitScreen').style.display = 'none';
+        document.getElementById('scareScreen').classList.add('panic-mode');
+
+        // 2. إطلاق صوت الإنذار الحاد (توليد داخلي عبر المتصفح لضمان العمل دغري)
+        try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            
+            alarmInterval = setInterval(() => {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                
+                osc.type = 'sawtooth'; // صوت حاد ومزعج جداً للتوتر
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                // جعل الصوت يرتفع وينخفض كالإنذار الحقيقي
+                osc.frequency.linearRampToValueAtTime(1200, audioCtx.currentTime + 0.15);
+                
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.2);
+            }, 250);
+        } catch(e) {
+            console.log("Audio error");
+        }
+
+        // 3. بعد 4 ثوانٍ من الرعب الحقيقي، نوقف كل شيء ونظهر المقلب
+        setTimeout(() => {
+            clearInterval(alarmInterval);
+            if(audioCtx) audioCtx.close();
+            
+            document.getElementById('scareScreen').classList.remove('panic-mode');
+            document.getElementById('revealScreen').style.display = 'flex';
+        }, 4000); // 4000 ملي ثانية أي 4 ثوانٍ كاملة
+    }
+</script>
+
+</body>
+</html>
